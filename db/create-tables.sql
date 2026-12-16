@@ -25,6 +25,16 @@ CREATE TABLE auth_tokens (
 
 CREATE INDEX auth_tokens_expires_idx ON auth_tokens(expires_at);
 
+-- Who is logged in. connect-pg-simple reads and writes these rows, and deletes
+-- them once they expire. `sess` must stay JSON, and `sid` must stay the key.
+CREATE TABLE user_sessions (
+  sid VARCHAR PRIMARY KEY,
+  sess JSON NOT NULL,
+  expire TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX user_sessions_expire_idx ON user_sessions(expire);
+
 CREATE TABLE categories (
   id SERIAL PRIMARY KEY,
   name VARCHAR(80) NOT NULL UNIQUE,

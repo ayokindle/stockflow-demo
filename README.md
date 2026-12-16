@@ -26,7 +26,7 @@ Open http://localhost:3002 and choose a role:
 | **Manager** | Stock, transfers, deliveries, sales and customers for two stores |
 | **Staff** | Stock and walk-in sales in one store |
 
-Change whatever you like. `npm run demo:data` puts everything back, with dates that lead up to today.
+Change whatever you like. `npm run demo:data` puts everything back, with dates that lead up to today. It also logs everyone out.
 
 ### Things to try
 
@@ -72,7 +72,7 @@ Change whatever you like. `npm run demo:data` puts everything back, with dates t
 | Server | Node.js, Express 5 |
 | Database | PostgreSQL |
 | Front end | React 19, Vite, Mantine, Recharts, react-grid-layout |
-| Login | express-session, bcrypt, optional Google sign-in (off in the demo) |
+| Login | express-session with sessions in PostgreSQL, bcrypt, optional Google sign-in (off in the demo) |
 | Tests | Node's test runner, Vitest, Testing Library |
 
 `npm test` runs all the tests. How each feature works is described in [db/docs](db/docs).
@@ -95,6 +95,7 @@ Change whatever you like. `npm run demo:data` puts everything back, with dates t
 | `customers` | Customer contact records |
 | `sales_orders` | Sales, with status, payment method and totals |
 | `sales_order_items` | Products on each sale: quantity and unit price |
+| `user_sessions` | Who is logged in. Rows are deleted after they expire |
 | `dashboard_layouts` | Each person's dashboard layout, as JSON |
 | `workspace` | Single-row company settings (name, currency, VAT registration) |
 

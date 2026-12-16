@@ -5,8 +5,15 @@ const Module = require('node:module');
 const bcrypt = require('bcrypt');
 let server, base, role = 'staff', assigned = false;
 const user = () => ({ id: 9, full_name: 'Test', email: 'test@example.com', role, session_version: 0, email_verified: true, is_active: true, password_hash: bcrypt.hashSync('Password12', 4) });
-const writes = [];
+const writes = [], sessions = new Map();
+let sessionsFail = null;
 const query = async (sql, values) => {
+  if (/"user_sessions"/.test(sql)) {
+    if (sessionsFail) throw Object.assign(new Error('sessions'), { code: sessionsFail });
+    if (/^INSERT/.test(sql)) sessions.set(values[2], JSON.parse(JSON.stringify(values[0])));
+    if (/^DELETE/.test(sql)) sessions.delete(values[0]);
+    return { rows: /^SELECT/.test(sql) && sessions.has(values[0]) ? [{ sess: sessions.get(values[0]) }] : [] };
+  }
   if (/^(INSERT INTO products|UPDATE (products|workspace))/.test(sql)) writes.push({ sql, values });
   if (/SELECT id, LOWER\(name\)/.test(sql)) return { rows: [{ id: 1, name: 'office' }] };
   if (/^SELECT sku, barcode FROM products/.test(sql)) return { rows: [{ sku: 'TAKEN', barcode: '5012345678900' }] };
@@ -18,7 +25,7 @@ before(async () => {
   Object.assign(process.env, { PORT: '0', SESSION_SECRET: 'test', NODE_ENV: 'test', DEMO_MODE: 'false', GOOGLE_CLIENT_ID: 'client', DATABASE_URL: 'postgres://stub' });
   const load = Module._load;
   Module._load = function (name, ...rest) {
-    if (name === 'pg') return { Pool: class { query(...args) { return query(...args); } async connect() { return { query, release() {} }; } } };
+    if (name === 'pg') return { Pool: class { on() {} query(...args) { return query(...args); } async connect() { return { query, release() {} }; } } };
     if (name === 'nodemailer') return { createTransport: () => ({ sendMail: async () => {} }) };
     return load.call(this, name, ...rest);
   };
@@ -94,8 +101,28 @@ test('the Google config route sets only its own cookie, not a session', async ()
   const cookies = (await fetch(`${base}/api/auth/google/config`)).headers.getSetCookie();
   assert.equal(cookies.length, 1); assert.match(cookies[0], /^google_nonce=.*HttpOnly/);
 });
+test('sessions are kept in the database, and end there on logout', async () => {
+  sessions.clear();
+  assert.equal((await fetch(`${base}/api/auth/me`)).status, 200); assert.equal(sessions.size, 0, 'visitors get no session');
+  const call = await as('admin', false);
+  assert.deepEqual([...sessions.values()].map(saved => [saved.user.id, saved.user.role]), [[9, 'admin']]);
+  assert.doesNotMatch(JSON.stringify([...sessions.values()]), /password|\$2b\$/);
+  assert.equal((await call('/api/auth/logout', {})).status, 204); assert.equal(sessions.size, 0);
+  assert.equal((await (await call('/api/auth/me')).json()).user, null);
+});
+test('a problem with the session table is explained, and other errors are not mistaken for it', async () => {
+  const call = await as('admin', false);
+  for (const [code, message] of [['42P01', /update-tables\.sql/], ['ECONNREFUSED', /not available/]]) {
+    sessionsFail = code;
+    const res = await call('/api/auth/me'); sessionsFail = null;
+    assert.equal(res.status, 503); assert.match((await res.json()).message, message);
+  }
+  const broken = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{' });
+  assert.equal(broken.status, 400);
+});
 test('simultaneous wrong passwords are cut off after five, and a good login clears the count', async () => {
-  const login = password => fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'test@example.com', password }) });
+  // Its own address, so that the logins above don't count towards the limit for one address.
+  const login = password => fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ email: 'test@example.com', password }) });
   role = 'admin';
   for (let i = 0; i < 4; i++) assert.equal((await login('Wrong1234')).status, 401);
   assert.equal((await login('Password12')).status, 200);

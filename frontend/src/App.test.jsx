@@ -609,3 +609,12 @@ test('demo mode offers roles instead of a login form', async () => {
   await screen.findByRole('heading', { name: 'Dashboard' });
   expect(calls.filter(call => call.method === 'POST').at(-1).json).toEqual({ role: 'staff' });
 });
+test('the bell covers every warehouse a manager has, even when one has many low items', async () => {
+  const low = (id, warehouse_id, available) => ({ id, name: `Item ${id}`, sku: `I-${id}`, available, reorder_level: 9, warehouse_id, warehouse: `W${warehouse_id}` });
+  replies['GET /api/dashboard/low-stock'] = { total: 31, warehouses: [{ id: 2, name: 'W2', low: 30 }, { id: 3, name: 'W3', low: 1 }], products: [...Array.from({ length: 20 }, (_, id) => low(id + 1, 2, 0)), low(50, 3, 7)] };
+  await openProducts('manager');
+  await userEvent.click(screen.getByRole('button', { name: 'Low stock alerts' }));
+  expect(screen.getByText('7 left').parentElement.textContent).toContain('W3');
+  screen.getByText('The lowest 20 in each warehouse, out of 31 in all.');
+  expect(calls.filter(call => call.url.includes('low')).map(call => call.url)).toEqual(['/api/dashboard/low-stock']);
+});

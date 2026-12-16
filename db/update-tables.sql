@@ -201,4 +201,15 @@ CREATE TABLE IF NOT EXISTS dashboard_layouts (
 -- Who added them. Managers use this to find customers who have not ordered yet.
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
 
+-- == Sessions ==
+-- Who is logged in. connect-pg-simple reads and writes these rows, and deletes
+-- them once they expire. `sess` must stay JSON, and `sid` must stay the key.
+CREATE TABLE IF NOT EXISTS user_sessions (
+  sid VARCHAR PRIMARY KEY,
+  sess JSON NOT NULL,
+  expire TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS user_sessions_expire_idx ON user_sessions(expire);
+
 COMMIT;

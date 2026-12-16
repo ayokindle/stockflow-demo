@@ -49,10 +49,11 @@ function Navigation({ page, pages, titles, onNavigate }) {
   </nav>;
 }
 
-// The same figures as the dashboard's low stock widget.
+// The same figures as the dashboard's low stock widget: every warehouse the user
+// can see, with up to 20 products from each.
 function LowStockAlerts({ dataVersion }) {
   const [{ data }] = useLoad(() => request('/api/dashboard/low-stock'), [dataVersion]);
-  const products = data?.products.slice(0, 20) || [];
+  const products = data?.products || [];
   return <Popover position="bottom-end" shadow="md" width={280} radius="md" trapFocus returnFocus>
     <Popover.Target><button type="button" className="notif-btn" title="Low stock alerts" aria-label="Low stock alerts">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
@@ -63,6 +64,7 @@ function LowStockAlerts({ dataVersion }) {
       {products.length
         ? <ul>{products.map(product => <li key={`${product.id} ${product.warehouse_id}`}><div>{product.name}<small>{product.warehouse || 'Not stocked yet'}</small></div><span>{product.available} left</span></li>)}</ul>
         : <Text size="sm" c="dimmed">No low stock items</Text>}
+      {data?.total > products.length && <Text size="xs" c="dimmed" mt="xs">The lowest 20 in each warehouse, out of {data.total} in all.</Text>}
     </Popover.Dropdown>
   </Popover>;
 }

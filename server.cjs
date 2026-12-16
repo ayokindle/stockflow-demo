@@ -6,6 +6,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET?.trim()
 }
 const express = require('express');
 const session = require('express-session');
+const SessionStore = require('connect-pg-simple')(session);
 const bcrypt = require('bcrypt');
 const path = require('path');
 const { Pool } = require('pg');
@@ -21,15 +22,24 @@ const app = express();
 app.set('trust proxy', 1);
 const port = process.env.PORT || 3001;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// Without this, losing an idle connection would stop the whole app.
+pool.on('error', error => console.error('Database connection lost:', error.code || error.name));
 
 app.use(require('./security-headers.cjs')());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'client')));
-app.use(session({
+// Sessions are kept in the database, so a restart does not log anyone out. Only
+// the API needs them. Expired ones are deleted about every 15 minutes.
+app.use('/api', session({
+  store: new SessionStore({ pool, tableName: 'user_sessions', errorLog: (text, error) => console.error(text, error?.code || error?.name) }),
   secret: sessionSecret,
   resave: false, saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 1000 * 60 * 60 * 24 * 7 }
-}));
+}), (error, _req, res, next) => {
+  if (error.status) return next(error); // Not from the sessions, such as JSON that can't be read.
+  console.error('Session unavailable:', error.code || error.name);
+  res.status(503).json({ message: error.code === '42P01' ? 'Logging in needs a database update. Ask your administrator to run db/update-tables.sql.' : 'The database is not available. Please try again in a moment.' });
+});
 
 // Before the account routes, because demo mode turns most of them off.
 require('./demo.cjs').installDemo(app, { pool, userSession });
