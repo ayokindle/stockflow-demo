@@ -19,6 +19,7 @@ export default function DemoLogin({ accounts, onLogin }) {
       <span className="brand-mark mobile-mark">S</span>
       <Title order={2}>Try StockFlow</Title>
       <Text c="dimmed" mt={4}>Choose a role to look around. The business and its data are made up, so change whatever you like.</Text>
+      <Text c="dimmed" size="sm" mt="xs">Everyone who opens this demo shares the same data, so please don’t enter real names or contact details. It is reset regularly.</Text>
     </div>
     {accounts.map(({ role, name, description }) => <div key={role}>
       <Button variant={role === 'admin' ? 'filled' : 'default'} size="md" fullWidth loading={busy === role} onClick={() => open(role)}>Open as {roles[role]}</Button>

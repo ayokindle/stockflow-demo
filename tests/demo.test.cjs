@@ -33,6 +33,13 @@ test('demo mode opens only its own accounts, and protects them', () => open({ DE
   for (const [method, path] of [['POST', '/api/auth/login'], ['POST', '/API/Auth/Register/'], ['POST', '/api/auth/forgot-password'], ['POST', '/api/auth/reset-password'], ['POST', '/api/auth/google'], ['PATCH', '/api/users/2'], ['PUT', '/api/products/1/photo']]) assert.equal((await call(method, path, {})).status, 403, path);
   assert.equal((await call('POST', '/api/auth/logout')).status, 299); assert.equal((await call('POST', '/api/sales-orders', {})).status, 299);
 }));
+test('one visitor can only make so many changes, and can still look around', () => open({ DEMO_MODE: 'true' }, async call => {
+  const statuses = [];
+  for (let i = 0; i < 155; i++) statuses.push((await call('POST', '/api/customers', {})).status);
+  assert.equal(statuses.filter(status => status === 299).length, 150); assert.equal(statuses.filter(status => status === 429).length, 5);
+  assert.match((await call('DELETE', '/api/dashboard/layout')).body.message, /try again in 15 minutes/);
+  assert.equal((await call('GET', '/api/products')).status, 299);
+}));
 test('the demo data follows the rules of the app, whatever the time of day', () => {
   for (const now of [30, 9 * 3600, 23 * 3600]) {
     const { products, events, purchases, sales } = trade(); // Throws if stock goes below zero.

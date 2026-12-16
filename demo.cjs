@@ -1,3 +1,5 @@
+const createLimiter = require('./rate-limit.cjs');
+
 // Demo mode: visitors pick a role instead of logging in. It is on when
 // DEMO_MODE=true, and everything here does nothing otherwise.
 const ACCOUNTS = [
@@ -20,6 +22,15 @@ function installDemo(app, { pool, userSession, env = process.env }) {
   if (enabled) checkDemoDatabase(env.DATABASE_URL);
   app.get('/api/demo', (_req, res) => res.json({ accounts: enabled ? ACCOUNTS.map(({ role, name, description }) => ({ role, name, description })) : [] }));
   if (!enabled) return;
+
+  // Plenty for a person, and it stops a script from filling the database.
+  const changes = createLimiter({ max: 150, minutes: 15 });
+  app.use('/api', (req, res, next) => {
+    if (['GET', 'HEAD'].includes(req.method)) return next();
+    if (changes.wait(req.ip)) return res.status(429).json({ message: `You have made a lot of changes. Please try again in ${createLimiter.waitText(changes.wait(req.ip))}.` });
+    changes.hit(req.ip);
+    next();
+  });
 
   app.post('/api/demo/login', async (req, res) => {
     const account = ACCOUNTS.find(({ role }) => role === req.body?.role);

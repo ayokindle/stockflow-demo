@@ -8,7 +8,7 @@ This is a demo you can run on your own computer. It comes with a year of trading
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22 or later and [PostgreSQL](https://www.postgresql.org).
+You need [Node.js](https://nodejs.org) 22.12 or later and [PostgreSQL](https://www.postgresql.org).
 
 ```bash
 npm install
@@ -61,8 +61,9 @@ Change whatever you like. `npm run demo:data` puts everything back, with dates t
 ## How demo mode works
 
 - `DEMO_MODE=true` replaces the login with a choice of roles. Signing up, emails, password resets, changes to users and photo uploads are turned off, because visitors share the same accounts.
-- The server won't start in demo mode, and `demo:data` won't run, unless the database has `demo` in its name. `demo:data` empties the database first, so this protects real ones.
+- The server won't start in demo mode, and `demo:data` won't run, unless the database has `demo` in its name. `demo:data` empties StockFlow's tables first, so this protects real ones.
 - The sample data follows the same rules as the app. Stock never goes below zero, every delivery and sale has matching stock movements, and people only work in their own warehouses.
+- Each visitor can make up to 150 changes in 15 minutes, so a script can't fill a hosted demo. See [Hosting the demo](docs/hosting.md).
 - People, businesses, email addresses and phone numbers are made up. Barcodes use numbers kept for use inside a shop.
 
 ## Technology

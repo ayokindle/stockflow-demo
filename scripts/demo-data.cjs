@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fills the demo database with a year of trading for a made-up grocery business.
-// It EMPTIES the database first, so it only accepts one with "demo" in its name.
+// It EMPTIES StockFlow's tables first, so it only accepts one with "demo" in its name.
 // Run it again at any time to start afresh: the dates always lead up to today.
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
@@ -263,8 +263,11 @@ async function main() {
   try {
     // All or nothing: a running demo keeps its old data until the new data is ready.
     await client.query('BEGIN');
-    await client.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
-    await client.query(fs.readFileSync(path.join(__dirname, '..', 'db', 'create-tables.sql'), 'utf8'));
+    // Only its own tables, because a hosted database user rarely owns the schema.
+    const schema = fs.readFileSync(path.join(__dirname, '..', 'db', 'create-tables.sql'), 'utf8');
+    const tables = [...schema.matchAll(/^CREATE TABLE (\w+)/gm)].map(([, table]) => table);
+    await client.query(`DROP TABLE IF EXISTS ${tables.join()} CASCADE`);
+    await client.query(schema);
     const { rows: [{ now }] } = await client.query('SELECT EXTRACT(EPOCH FROM LOCALTIME)::float8 AS now');
     const data = trade();
     setTimes(data.events, now);
