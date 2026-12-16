@@ -1,0 +1,82 @@
+[
+ {
+  "lines": [
+   {
+    "rate": 20,
+    "pennies": 12000
+   }
+  ],
+  "included": true,
+  "subtotal": 10000,
+  "tax": 2000,
+  "total": 12000
+ },
+ {
+  "lines": [
+   {
+    "rate": 20,
+    "pennies": 199
+   },
+   {
+    "rate": 20,
+    "pennies": 199
+   },
+   {
+    "rate": 5,
+    "pennies": 105
+   },
+   {
+    "rate": 0,
+    "pennies": 300
+   }
+  ],
+  "included": true,
+  "subtotal": 732,
+  "tax": 71,
+  "total": 803
+ },
+ {
+  "lines": [
+   {
+    "rate": 20,
+    "pennies": 3
+   }
+  ],
+  "included": true,
+  "subtotal": 2,
+  "tax": 1,
+  "total": 3
+ },
+ {
+  "lines": [
+   {
+    "rate": 20,
+    "pennies": 1000
+   },
+   {
+    "rate": 5,
+    "pennies": 10
+   },
+   {
+    "rate": 0,
+    "pennies": 500
+   }
+  ],
+  "included": false,
+  "subtotal": 1510,
+  "tax": 201,
+  "total": 1711
+ },
+ {
+  "lines": [
+   {
+    "rate": null,
+    "pennies": 500
+   }
+  ],
+  "included": true,
+  "subtotal": 500,
+  "tax": 0,
+  "total": 500
+ }
+]
