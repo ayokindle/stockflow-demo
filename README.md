@@ -2,7 +2,12 @@
 
 StockFlow is an inventory management system for a shop with several stock locations. It tracks products, suppliers, purchases, sales and stock from one dashboard.
 
-This is a demo you can run on your own computer. It comes with a year of trading for Greenway Grocers, a made-up business with a main warehouse and three stores, and you choose a role instead of creating an account.
+**Try it live:** [stockflows.top](https://stockflows.top)  
+**Email:** `demo@stockflows.top` · **Password:** `Test12User34==`
+
+The live login is a manager account that everyone shares, so please don't enter real personal details. Its data is reset from time to time.
+
+You can also run the demo on your own computer. It comes with a year of trading for Greenway Grocers, a made-up business with a main warehouse and three stores, and you choose a role instead of creating an account.
 
 ![The dashboard, with stock value, categories, warehouses, top movers and low stock](docs/screenshots/dashboard.png)
 
