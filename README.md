@@ -7,9 +7,11 @@ StockFlow is an inventory management system for a shop with several stock locati
 
 The live login is a manager account that everyone shares, so please don't enter real personal details. Its data is reset from time to time.
 
-You can also run the demo on your own computer. It comes with a year of trading for Greenway Grocers, a made-up business with a main warehouse and three stores, and you choose a role instead of creating an account.
+![The live dashboard, with stock by category and warehouse, stock value over time and low stock items](docs/screenshots/dashboard.png)
 
-![The dashboard, with stock value, categories, warehouses, top movers and low stock](docs/screenshots/dashboard.png)
+*The live app. The copy in this repo has an earlier dashboard design.*
+
+You can also run the demo on your own computer. It comes with a year of trading for Greenway Grocers, a made-up business with a main warehouse and three stores, and you choose a role instead of creating an account.
 
 ## Run it
 
